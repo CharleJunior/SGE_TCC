@@ -1,0 +1,175 @@
+{% extends "student/base_student.html" %}
+{% load static %}
+
+{% block title %}Dashboard · Área do Aluno{% endblock %}
+
+{% block student_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Bem-vindo de volta!</h1>
+    <p class="text-gray-500 mt-1">Aqui está um resumo das suas atividades</p>
+  </header>
+
+  <!--
+    Os valores abaixo (stats.*, recent_grades, upcoming_exams, performance_data)
+    devem vir do contexto da view Django. Exemplo de view no final da conversa.
+  -->
+
+  <!-- Cards de resumo -->
+  <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" aria-label="Resumo acadêmico">
+
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="flex flex-row items-center justify-between px-6 pt-6 pb-2">
+        <h4 class="text-sm font-medium text-gray-500">Média Geral</h4>
+        {% include "icons/trending_up.html" with cls="size-4 text-blue-500" %}
+      </div>
+      <div class="px-6 pb-6">
+        <div class="text-2xl font-bold">{{ stats.average }}</div>
+        <p class="text-xs text-gray-500 mt-1">Média geral das matérias</p>
+      </div>
+    </div>
+
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="flex flex-row items-center justify-between px-6 pt-6 pb-2">
+        <h4 class="text-sm font-medium text-gray-500">Atividades Pendentes</h4>
+        {% include "icons/file_text.html" with cls="size-4 text-orange-500" %}
+      </div>
+      <div class="px-6 pb-6">
+        <div class="text-2xl font-bold">{{ stats.pending_activities }}</div>
+        <p class="text-xs text-gray-500 mt-1">{{ stats.pending_activities_note }}</p>
+      </div>
+    </div>
+
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="flex flex-row items-center justify-between px-6 pt-6 pb-2">
+        <h4 class="text-sm font-medium text-gray-500">Próximas Provas</h4>
+        {% include "icons/calendar.html" with cls="size-4 text-purple-500" %}
+      </div>
+      <div class="px-6 pb-6">
+        <div class="text-2xl font-bold">{{ stats.upcoming_exams_count }}</div>
+        <p class="text-xs text-gray-500 mt-1">Nos próximos 10 dias</p>
+      </div>
+    </div>
+
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="flex flex-row items-center justify-between px-6 pt-6 pb-2">
+        <h4 class="text-sm font-medium text-gray-500">Frequência</h4>
+        {% include "icons/award.html" with cls="size-4 text-green-500" %}
+      </div>
+      <div class="px-6 pb-6">
+        <div class="text-2xl font-bold">{{ stats.attendance }}</div>
+        <p class="text-xs text-gray-500 mt-1">Presença nas aulas</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Gráfico de desempenho -->
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border lg:col-span-2">
+      <div class="flex items-center justify-between px-6 pt-6">
+        <div>
+          <h4 class="leading-none">Desempenho Acadêmico</h4>
+          <p class="text-muted-foreground mt-1">Sua evolução nas notas ao longo do semestre</p>
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="h-[300px] w-full mt-4">
+          <canvas id="performanceChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notas recentes -->
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Notas Recentes</h4>
+        <p class="text-muted-foreground mt-1">Suas últimas avaliações</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="space-y-4">
+          {% for grade in recent_grades %}
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">{{ grade.subject }}</span>
+              <span class="text-sm font-semibold">{{ grade.grade|floatformat:1 }} / {{ grade.max_grade }}</span>
+            </div>
+            <div class="bg-primary/20 relative h-2 w-full overflow-hidden rounded-full">
+              <div class="bg-primary h-full transition-all" style="width: {{ grade.percent }}%"></div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-sm text-gray-500">Nenhuma nota lançada ainda.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Próximas avaliações -->
+  <div class="mt-6">
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Próximas Avaliações</h4>
+        <p class="text-muted-foreground mt-1">Suas provas e trabalhos agendados</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {% for exam in upcoming_exams %}
+          <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+            <div class="flex items-center gap-3">
+              <div class="size-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                {% include "icons/book_open.html" with cls="size-5 text-blue-600" %}
+              </div>
+              <div>
+                <p class="font-medium">{{ exam.subject }}</p>
+                <p class="text-sm text-gray-500">{{ exam.type }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-sm text-gray-600">
+              {% include "icons/clock.html" with cls="size-4" %}
+              {{ exam.date }}
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-sm text-gray-500 md:col-span-3">Nenhuma avaliação agendada.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  // Idealmente {{ performance_data_json }} vem da view: json.dumps(...) no contexto.
+  var performanceData = {{ performance_data_json|safe }};
+
+  var ctx = document.getElementById('performanceChart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: performanceData.map(function (d) { return d.name; }),
+      datasets: [{
+        label: 'Nota',
+        data: performanceData.map(function (d) { return d.grade; }),
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.1)',
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3,
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 10, grid: { color: '#f3f4f6' } },
+        x: { grid: { display: false } },
+      }
+    }
+  });
+</script>
+{% endblock %}

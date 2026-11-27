@@ -1,0 +1,107 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block title %}Logs do Sistema{% endblock %}
+
+{% block admin_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Logs do Sistema</h1>
+        <p class="text-gray-500 mt-1">Monitore todas as atividades e eventos</p>
+      </div>
+      <a href="{% url 'admin_export_logs' %}?q={{ search_term }}&type={{ type_filter }}"
+        class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+        {% include "icons/download.html" with cls="size-4 mr-2" %} Exportar Logs
+      </a>
+    </div>
+
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6" aria-label="Estatísticas de logs">
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold">{{ log_stats.total }}</div>
+        <p class="text-sm text-gray-500">Total de Logs</p>
+      </div>
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold text-blue-600">{{ log_stats.info }}</div>
+        <p class="text-sm text-gray-500">Informativos</p>
+      </div>
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold text-green-600">{{ log_stats.success }}</div>
+        <p class="text-sm text-gray-500">Sucessos</p>
+      </div>
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold text-yellow-600">{{ log_stats.warning }}</div>
+        <p class="text-sm text-gray-500">Avisos</p>
+      </div>
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold text-red-600">{{ log_stats.error }}</div>
+        <p class="text-sm text-gray-500">Erros</p>
+      </div>
+    </section>
+  </header>
+
+  <div class="bg-card text-card-foreground rounded-xl border">
+    <div class="px-6 pt-6">
+      <h4 class="leading-none">Registro de Atividades</h4>
+      <p class="text-muted-foreground mt-1">Histórico completo de eventos do sistema</p>
+
+      <form method="get" class="flex gap-4 mt-4 flex-wrap">
+        <div class="relative flex-1 min-w-[200px]">
+          {% include "icons/search.html" with cls="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" %}
+          <input type="text" name="q" value="{{ search_term }}" placeholder="Buscar logs..."
+            class="pl-10 border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+        </div>
+        <select name="type" onchange="this.form.submit()"
+          class="w-40 border-input flex h-9 rounded-md border px-3 py-1 text-base bg-input-background outline-none">
+          <option value="all" {% if type_filter == "all" %}selected{% endif %}>Todos</option>
+          <option value="info" {% if type_filter == "info" %}selected{% endif %}>Info</option>
+          <option value="success" {% if type_filter == "success" %}selected{% endif %}>Sucesso</option>
+          <option value="warning" {% if type_filter == "warning" %}selected{% endif %}>Aviso</option>
+          <option value="error" {% if type_filter == "error" %}selected{% endif %}>Erro</option>
+        </select>
+        <button type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 border bg-background hover:bg-accent">Buscar</button>
+      </form>
+    </div>
+
+    <div class="px-6 pb-6 pt-4">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[900px] caption-bottom text-sm">
+          <thead class="[&_tr]:border-b">
+            <tr class="border-b transition-colors">
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Timestamp</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Usuário</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Ação</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Detalhes</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">IP</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Tipo</th>
+            </tr>
+          </thead>
+          <tbody class="[&_tr:last-child]:border-0">
+            {% for log in logs %}
+            <tr class="border-b transition-colors hover:bg-muted/50">
+              <td class="p-2 align-middle font-mono text-sm whitespace-nowrap">{{ log.timestamp }}</td>
+              <td class="p-2 align-middle font-medium">{{ log.user }}</td>
+              <td class="p-2 align-middle">{{ log.action }}</td>
+              <td class="p-2 align-middle max-w-md">
+                <p class="text-sm text-gray-600 line-clamp-2 hover:line-clamp-none transition-all">{{ log.details|urlize|linebreaksbr }}</p>
+              </td>
+              <td class="p-2 align-middle font-mono text-xs">{{ log.ip }}</td>
+              <td class="p-2 align-middle">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium {{ log.type_color }}">{{ log.type_label }}</span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center py-8 text-gray-500">Nenhum log encontrado</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if logs_truncated %}
+      <p class="text-xs text-gray-500 mt-3">Exibindo os {{ logs_limit }} registros mais recentes. Use a busca ou exporte o CSV para ver o restante.</p>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

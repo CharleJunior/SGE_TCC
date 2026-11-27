@@ -1,0 +1,87 @@
+{% extends "teacher/base_teacher.html" %}
+{% load static %}
+
+{% block title %}Entregas · {{ activity.title }}{% endblock %}
+
+{% block teacher_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <a href="{% url 'teacher_activities' %}" class="text-sm text-gray-500 hover:text-gray-800">← Voltar para atividades</a>
+
+  <header class="mt-3 mb-6">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ activity.title }}</h1>
+    <p class="text-gray-500 mt-1">{{ activity.subject }} · {{ activity.class_name }} · Prazo: {{ activity.due_date|date:"d/m/Y" }} · {{ activity.points }} pontos</p>
+  </header>
+
+  <section class="grid grid-cols-3 gap-3 sm:gap-4 mb-6" aria-label="Resumo das entregas">
+    <div class="bg-card rounded-xl border p-4 sm:p-6"><div class="text-2xl font-bold text-blue-600">{{ delivered }}/{{ total }}</div><p class="text-sm text-gray-500">Entregas</p></div>
+    <div class="bg-card rounded-xl border p-4 sm:p-6"><div class="text-2xl font-bold text-green-600">{{ graded }}</div><p class="text-sm text-gray-500">Corrigidas</p></div>
+    <div class="bg-card rounded-xl border p-4 sm:p-6"><div class="text-2xl font-bold text-orange-600">{{ total }}</div><p class="text-sm text-gray-500">Alunos na turma</p></div>
+  </section>
+
+  <div class="bg-card text-card-foreground rounded-xl border">
+    <div class="px-6 pt-6">
+      <h4 class="leading-none">Entregas dos alunos</h4>
+      <p class="text-muted-foreground mt-1">Baixe os arquivos, atribua a nota (0 a {{ activity.points }}) e deixe um comentário</p>
+    </div>
+    <form method="post" action="{% url 'teacher_grade_submissions' activity.id %}" class="px-6 pb-6 pt-4">
+      {% csrf_token %}
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[760px] caption-bottom text-sm">
+          <thead class="[&_tr]:border-b">
+            <tr class="border-b">
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Aluno</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Entrega</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Nota</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Comentário</th>
+            </tr>
+          </thead>
+          <tbody class="[&_tr:last-child]:border-0">
+            {% for row in rows %}
+            <tr class="border-b hover:bg-muted/50">
+              <td class="p-2 align-middle">
+                <div class="flex items-center gap-3">
+                  <div class="size-9 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-medium shrink-0">{{ row.initials }}</div>
+                  <span class="font-medium">{{ row.name }}</span>
+                </div>
+              </td>
+              <td class="p-2 align-middle">
+                {% if row.submission_id %}
+                  <a href="{{ row.file_url }}" class="inline-flex items-center gap-1 text-blue-600 hover:underline">
+                    {% include "icons/download.html" with cls="size-4 shrink-0" %} <span class="truncate max-w-[180px]">{{ row.file_name }}</span>
+                  </a>
+                  <p class="text-xs text-gray-500">{{ row.when }}{% if row.late %} · <span class="text-red-600 font-medium">atrasada</span>{% endif %}</p>
+                  {% if row.comment %}<p class="text-xs text-gray-500 italic">“{{ row.comment }}”</p>{% endif %}
+                {% else %}
+                  <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-600">Não entregou</span>
+                {% endif %}
+              </td>
+              <td class="p-2 align-middle">
+                {% if row.submission_id %}
+                <input type="number" min="0" max="{{ activity.points }}" step="0.1" placeholder="0" name="grade__{{ row.submission_id }}" value="{{ row.grade }}"
+                  class="w-24 border-input h-9 rounded-md border px-2 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                {% else %}-{% endif %}
+              </td>
+              <td class="p-2 align-middle">
+                {% if row.submission_id %}
+                <input type="text" maxlength="2000" placeholder="Feedback para o aluno" name="feedback__{{ row.submission_id }}" value="{{ row.feedback }}"
+                  class="w-full min-w-[200px] border-input h-9 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                {% else %}-{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center py-8 text-gray-500">Nenhum aluno cadastrado nessa turma</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if delivered %}
+      <div class="flex justify-end mt-4">
+        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+          {% include "icons/save.html" with cls="size-4" %} Salvar correções
+        </button>
+      </div>
+      {% endif %}
+    </form>
+  </div>
+</main>
+{% endblock %}

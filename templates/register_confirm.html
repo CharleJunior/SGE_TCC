@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Confirmar cadastro · Sistema de Gestão Escolar{% endblock %}
+
+{% block body %}
+<main class="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+  <article class="w-full max-w-md bg-card text-card-foreground rounded-xl border p-6 sm:p-8 text-center">
+    <div class="flex justify-center mb-4">
+      <div class="size-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center">
+        {% include "icons/graduation_cap.html" with cls="size-10 text-white" %}
+      </div>
+    </div>
+
+    {% if valid %}
+      <h1 class="text-2xl font-semibold">Confirmar cadastro</h1>
+      <p class="text-muted-foreground mt-2">Você vai criar o acesso de administrador de:</p>
+      <div class="mt-4 mb-6 rounded-lg bg-gray-50 border p-4 text-left text-sm space-y-1">
+        <p><span class="text-gray-500">Escola:</span> <strong>{{ registration.school_name }}</strong></p>
+        <p><span class="text-gray-500">Ano letivo:</span> {{ registration.academic_year }}</p>
+        <p><span class="text-gray-500">Administrador:</span> {{ registration.admin_name }}</p>
+        <p class="break-all"><span class="text-gray-500">E-mail:</span> {{ registration.admin_email }}</p>
+      </div>
+      <form method="post" action="{% url 'register_confirm' token %}">
+        {% csrf_token %}
+        <button type="submit" class="w-full inline-flex items-center justify-center rounded-md text-sm font-medium h-10 px-4 bg-primary text-primary-foreground hover:bg-primary/90">Confirmar e entrar</button>
+      </form>
+    {% else %}
+      <h1 class="text-2xl font-semibold">Link inválido ou expirado</h1>
+      <p class="text-muted-foreground mt-2 mb-6">Este link já foi usado, passou de 24 horas ou a escola já foi cadastrada.</p>
+      <a href="{% url 'login' %}" class="w-full inline-flex items-center justify-center rounded-md text-sm font-medium h-10 px-4 bg-primary text-primary-foreground hover:bg-primary/90">Ir para o login</a>
+    {% endif %}
+  </article>
+</main>
+{% endblock %}

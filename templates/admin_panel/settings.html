@@ -1,0 +1,252 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block title %}Configurações{% endblock %}
+
+{% block admin_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Configurações</h1>
+    <p class="text-gray-500 mt-1">Gerencie as configurações do sistema</p>
+  </header>
+
+  <article>
+    <div data-tabs class="space-y-6">
+      <div class="bg-muted text-muted-foreground grid grid-cols-2 gap-1 sm:inline-flex sm:gap-0 sm:h-9 w-full sm:w-fit items-center justify-center rounded-xl p-[3px]">
+        <button type="button" data-tabs-trigger="system" data-state="active"
+          class="data-[state=active]:bg-card data-[state=active]:text-foreground inline-flex h-9 sm:h-[calc(100%-1px)] items-center justify-center rounded-xl border border-transparent px-3 py-1 text-sm font-medium">
+          {% include "icons/globe.html" with cls="size-4 mr-2" %} Sistema
+        </button>
+        <button type="button" data-tabs-trigger="notifications" data-state="inactive"
+          class="data-[state=active]:bg-card data-[state=active]:text-foreground inline-flex h-9 sm:h-[calc(100%-1px)] items-center justify-center rounded-xl border border-transparent px-3 py-1 text-sm font-medium">
+          {% include "icons/bell.html" with cls="size-4 mr-2" %} Notificações
+        </button>
+        <button type="button" data-tabs-trigger="security" data-state="inactive"
+          class="data-[state=active]:bg-card data-[state=active]:text-foreground inline-flex h-9 sm:h-[calc(100%-1px)] items-center justify-center rounded-xl border border-transparent px-3 py-1 text-sm font-medium">
+          {% include "icons/shield.html" with cls="size-4 mr-2" %} Segurança
+        </button>
+        <button type="button" data-tabs-trigger="backup" data-state="inactive"
+          class="data-[state=active]:bg-card data-[state=active]:text-foreground inline-flex h-9 sm:h-[calc(100%-1px)] items-center justify-center rounded-xl border border-transparent px-3 py-1 text-sm font-medium">
+          {% include "icons/database.html" with cls="size-4 mr-2" %} Backup
+        </button>
+      </div>
+
+      <!-- ===== Sistema ===== -->
+      <div data-tabs-content="system">
+        <div class="bg-card text-card-foreground rounded-xl border">
+          <div class="px-6 pt-6">
+            <h4 class="leading-none">Configurações do Sistema</h4>
+            <p class="text-muted-foreground mt-1">Informações gerais da instituição</p>
+          </div>
+          <div class="px-6 pb-6 pt-4">
+            <form method="post" action="{% url 'admin_save_settings' %}" class="space-y-6">
+              {% csrf_token %}
+              <input type="hidden" name="form_section" value="system">
+              <section class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <label for="schoolName" class="text-sm font-medium">Nome da Escola</label>
+                    <input id="schoolName" name="school_name" value="{{ system_settings.school_name }}"
+                      class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  </div>
+                  <div class="space-y-2">
+                    <label for="academicYear" class="text-sm font-medium">Ano Letivo</label>
+                    <input id="academicYear" name="academic_year" value="{{ system_settings.academic_year }}"
+                      class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <label for="schoolEmail" class="text-sm font-medium">Email Institucional</label>
+                    <input id="schoolEmail" name="school_email" type="email" value="{{ system_settings.school_email }}"
+                      class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  </div>
+                  <div class="space-y-2">
+                    <label for="schoolPhone" class="text-sm font-medium">Telefone</label>
+                    <input id="schoolPhone" name="school_phone" value="{{ system_settings.school_phone }}"
+                      class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <label for="timezone" class="text-sm font-medium">Fuso Horário</label>
+                  <select id="timezone" name="timezone"
+                    class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none">
+                    <option value="America/Sao_Paulo" {% if system_settings.timezone == "America/Sao_Paulo" %}selected{% endif %}>Brasília (GMT-3)</option>
+                    <option value="America/Manaus" {% if system_settings.timezone == "America/Manaus" %}selected{% endif %}>Manaus (GMT-4)</option>
+                    <option value="America/Rio_Branco" {% if system_settings.timezone == "America/Rio_Branco" %}selected{% endif %}>Rio Branco (GMT-5)</option>
+                  </select>
+                </div>
+              </section>
+              <hr class="border-border">
+              <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                {% include "icons/save.html" with cls="size-4 mr-2" %} Salvar Alterações
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Notificações ===== -->
+      <div data-tabs-content="notifications" class="hidden">
+        <div class="bg-card text-card-foreground rounded-xl border">
+          <div class="px-6 pt-6">
+            <h4 class="leading-none">Configurações de Notificações</h4>
+            <p class="text-muted-foreground mt-1">Gerencie alertas e notificações do sistema</p>
+          </div>
+          <div class="px-6 pb-6 pt-4">
+            <form method="post" action="{% url 'admin_save_settings' %}" class="space-y-6">
+              {% csrf_token %}
+              <input type="hidden" name="form_section" value="notifications">
+              <section class="space-y-4">
+                {% for field in notification_fields %}
+                <div class="flex items-center justify-between gap-4">
+                  <div class="space-y-0.5">
+                    <p class="text-sm font-medium">{{ field.label }}</p>
+                    <p class="text-sm text-gray-500">{{ field.description }}</p>
+                  </div>
+                  {% include "partials/toggle.html" with name=field.name checked=field.checked %}
+                </div>
+                {% if not forloop.last %}<hr class="border-border">{% endif %}
+                {% endfor %}
+              </section>
+              <hr class="border-border">
+              <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                {% include "icons/save.html" with cls="size-4 mr-2" %} Salvar Alterações
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Segurança ===== -->
+      <div data-tabs-content="security" class="hidden">
+        <div class="bg-card text-card-foreground rounded-xl border">
+          <div class="px-6 pt-6">
+            <h4 class="leading-none">Configurações de Segurança</h4>
+            <p class="text-muted-foreground mt-1">Gerencie políticas de segurança e acesso via Magic Link</p>
+          </div>
+          <div class="px-6 pb-6 pt-4">
+            <form method="post" action="{% url 'admin_save_settings' %}" class="space-y-6">
+              {% csrf_token %}
+              <input type="hidden" name="form_section" value="security">
+              <section class="space-y-4">
+                <div class="flex items-center justify-between gap-4">
+                  <div class="space-y-0.5">
+                    <p class="text-sm font-medium">Autenticação de Dois Fatores</p>
+                    <p class="text-sm text-gray-500">Requer verificação adicional após clicar no Magic Link</p>
+                  </div>
+                  {% include "partials/toggle.html" with name="two_factor_auth" checked=security.two_factor_auth %}
+                </div>
+                <hr class="border-border">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <label for="sessionTimeout" class="text-sm font-medium">Timeout de Sessão (minutos)</label>
+                    <input id="sessionTimeout" name="session_timeout" type="number" value="{{ security.session_timeout }}"
+                      class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  </div>
+                  <div class="space-y-2">
+                    <label for="linkExpiry" class="text-sm font-medium">Expiração do Link (minutos)</label>
+                    <input id="linkExpiry" name="link_expiry" type="number" value="{{ security.link_expiry|default:15 }}"
+                      class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <label for="maxLoginAttempts" class="text-sm font-medium">Máximo de Tentativas de Acesso</label>
+                  <input id="maxLoginAttempts" name="max_login_attempts" type="number" value="{{ security.max_login_attempts }}"
+                    class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  <p class="text-sm text-gray-500">Bloquear requisições de link após este número de tentativas falhas num curto período</p>
+                </div>
+              </section>
+              <hr class="border-border">
+              <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                {% include "icons/save.html" with cls="size-4 mr-2" %} Salvar Alterações
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Backup ===== -->
+      <div data-tabs-content="backup" class="hidden">
+        <div class="bg-card text-card-foreground rounded-xl border">
+          <div class="px-6 pt-6">
+            <h4 class="leading-none">Configurações de Backup</h4>
+            <p class="text-muted-foreground mt-1">Gerencie backups e recuperação de dados</p>
+          </div>
+          <div class="px-6 pb-6 pt-4">
+            <form method="post" action="{% url 'admin_save_settings' %}" class="space-y-6">
+              {% csrf_token %}
+              <input type="hidden" name="form_section" value="backup">
+              <section class="space-y-4">
+                <div class="flex items-center justify-between gap-4">
+                  <div class="space-y-0.5">
+                    <p class="text-sm font-medium">Backup Automático</p>
+                    <p class="text-sm text-gray-500">Realizar backup automaticamente em horários programados</p>
+                  </div>
+                  {% include "partials/toggle.html" with name="auto_backup" checked=backup.auto_backup %}
+                </div>
+                <hr class="border-border">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <label for="backupFrequency" class="text-sm font-medium">Frequência</label>
+                    <select id="backupFrequency" name="backup_frequency"
+                      class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none">
+                      <option value="hourly" {% if backup.frequency == "hourly" %}selected{% endif %}>A cada hora</option>
+                      <option value="daily" {% if backup.frequency == "daily" %}selected{% endif %}>Diariamente</option>
+                      <option value="weekly" {% if backup.frequency == "weekly" %}selected{% endif %}>Semanalmente</option>
+                      <option value="monthly" {% if backup.frequency == "monthly" %}selected{% endif %}>Mensalmente</option>
+                    </select>
+                  </div>
+                  <div class="space-y-2">
+                    <label for="backupTime" class="text-sm font-medium">Horário do Backup</label>
+                    <input id="backupTime" name="backup_time" type="time" value="{{ backup.time }}"
+                      class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <label for="retentionDays" class="text-sm font-medium">Dias de Retenção</label>
+                  <input id="retentionDays" name="retention_days" type="number" value="{{ backup.retention_days }}"
+                    class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  <p class="text-sm text-gray-500">Número de dias para manter backups antigos</p>
+                </div>
+              </section>
+              <hr class="border-border">
+              <div class="flex gap-4">
+                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                  {% include "icons/save.html" with cls="size-4 mr-2" %} Salvar Alterações
+                </button>
+              </div>
+            </form>
+
+            <form method="post" action="{% url 'admin_run_backup' %}" class="mt-4">
+              {% csrf_token %}
+              <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 border bg-background hover:bg-accent hover:text-accent-foreground">
+                {% include "icons/database.html" with cls="size-4 mr-2" %} Executar Backup Agora
+              </button>
+            </form>
+
+            <footer class="mt-6 p-4 bg-gray-50 rounded-lg">
+              <h3 class="font-semibold mb-2">Último Backup</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <div>
+                  <p class="text-gray-500">Data/Hora</p>
+                  <p class="font-medium">{{ last_backup.datetime }}</p>
+                </div>
+                <div>
+                  <p class="text-gray-500">Tamanho</p>
+                  <p class="font-medium">{{ last_backup.size }}</p>
+                </div>
+                <div>
+                  <p class="text-gray-500">Status</p>
+                  <p class="font-medium text-green-600">{{ last_backup.status }}</p>
+                </div>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </article>
+</main>
+{% endblock %}

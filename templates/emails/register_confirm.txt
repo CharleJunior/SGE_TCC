@@ -1,0 +1,9 @@
+Olá, {{ name }}!
+
+Recebemos o pedido de cadastro da escola "{{ school_name }}" no Sistema de Gestão Escolar.
+Para criar o acesso de administrador, confirme pelo link abaixo:
+
+{{ link }}
+
+O link vale por {{ hours }} horas e só pode ser usado uma vez.
+Se você não fez esse pedido, ignore este e-mail: nada será criado.

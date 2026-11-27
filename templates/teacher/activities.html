@@ -1,0 +1,160 @@
+{% extends "teacher/base_teacher.html" %}
+{% load static %}
+
+{% block title %}Atividades{% endblock %}
+
+{% block teacher_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Atividades</h1>
+        <p class="text-gray-500 mt-1">Crie e gerencie atividades para suas turmas</p>
+      </div>
+      <button type="button" data-dialog-trigger="new-activity"
+        class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+        {% include "icons/plus.html" with cls="size-4 mr-2" %} Nova Atividade
+      </button>
+    </div>
+  </header>
+
+  <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+    <div class="px-6 pt-6">
+      <h4 class="leading-none">Atividades Criadas</h4>
+      <p class="text-muted-foreground mt-1">Gerencie todas as atividades das suas turmas</p>
+    </div>
+    <div class="px-6 pb-6">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] caption-bottom text-sm">
+          <thead class="[&_tr]:border-b">
+            <tr class="border-b transition-colors">
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Atividade</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Turma</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Prazo</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Entregas</th>
+              <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Pontos</th>
+              <th class="h-10 px-2 text-right align-middle font-medium text-muted-foreground">Ações</th>
+            </tr>
+          </thead>
+          <tbody class="[&_tr:last-child]:border-0">
+            {% for activity in activities %}
+            <tr class="border-b transition-colors hover:bg-muted/50">
+              <td class="p-2 align-middle">
+                <p class="font-medium">{{ activity.title }}</p>
+                <p class="text-sm text-gray-500">{{ activity.subject }}</p>
+              </td>
+              <td class="p-2 align-middle">
+                <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium">{{ activity.class_name }}</span>
+              </td>
+              <td class="p-2 align-middle">{{ activity.due_date|date:"d/m/Y" }}</td>
+              <td class="p-2 align-middle">
+                <div class="text-sm font-medium">{{ activity.submissions }}/{{ activity.total_students }}</div>
+                <div class="text-xs text-gray-500">{{ activity.submission_rate }}%</div>
+              </td>
+              <td class="p-2 align-middle">{{ activity.points }}</td>
+              <td class="p-2 align-middle text-right">
+                <div class="flex gap-2 justify-end">
+                  {% for att in activity.attachments %}
+                  <a href="{{ att.url }}" title="{{ att.name }}"
+                    class="inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium h-8 px-3 border bg-background hover:bg-accent hover:text-accent-foreground max-w-[150px]">
+                    {% include "icons/download.html" with cls="size-4 shrink-0" %} <span class="truncate">{{ att.name }}</span>
+                  </a>
+                  {% endfor %}
+                  <a href="{% url 'teacher_activity_submissions' activity.id %}"
+                    class="inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium h-8 px-3 border bg-background hover:bg-accent hover:text-accent-foreground">
+                    {% include "icons/eye.html" with cls="size-4 mr-1" %} Ver Entregas
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center py-8 text-gray-500">Nenhuma atividade criada ainda</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Dialog: Nova Atividade ============ -->
+  <div data-dialog="new-activity" style="display:none" class="fixed inset-0 z-50 bg-black/50 items-center justify-center p-4">
+    <div class="bg-card text-card-foreground w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border p-6">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h4 class="leading-none">Criar Nova Atividade</h4>
+          <p class="text-muted-foreground mt-1">Preencha os dados da atividade e adicione anexos se necessário</p>
+        </div>
+        <button type="button" data-dialog-close class="text-muted-foreground hover:text-foreground">
+          {% include "icons/x_small.html" with cls="size-5" %}
+        </button>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" action="{% url 'teacher_create_activity' %}" class="space-y-4">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label for="id_title" class="text-sm font-medium">Título *</label>
+            <input id="id_title" name="title" placeholder="Ex: Lista de Exercícios" required
+              class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+          </div>
+
+          <div class="space-y-2">
+            <label for="id_subject" class="text-sm font-medium">Matéria *</label>
+            <select id="id_subject" name="subject" required
+              class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+              <option value="">Selecione</option>
+              {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="id_class" class="text-sm font-medium">Turma *</label>
+            <select id="id_class" name="school_class" required
+              class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+              <option value="">Selecione</option>
+              {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="id_due_date" class="text-sm font-medium">Data de Entrega *</label>
+            <input id="id_due_date" name="due_date" type="date" required
+              class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="id_description" class="text-sm font-medium">Descrição *</label>
+          <textarea id="id_description" name="description" rows="4" placeholder="Descreva a atividade..." required
+            class="border-input flex w-full rounded-md border px-3 py-2 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <label for="id_points" class="text-sm font-medium">Pontos *</label>
+          <input id="id_points" name="points" type="number" placeholder="Ex: 10" required
+            class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+        </div>
+
+        <div class="space-y-2">
+          <label for="id_attachments" class="text-sm font-medium">Anexos (opcional)</label>
+          <input id="id_attachments" name="attachments" type="file" multiple
+            accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.zip,.rar"
+            class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-accent">
+          <p class="text-xs text-gray-500">Até 5 arquivos (PDF, Word, Excel, imagens, ZIP...), máximo de 10 MB cada.</p>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" data-dialog-close
+            class="flex-1 inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 border bg-background hover:bg-accent hover:text-accent-foreground">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="flex-1 inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+            Criar Atividade
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

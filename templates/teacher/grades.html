@@ -1,0 +1,151 @@
+{% extends "teacher/base_teacher.html" %}
+{% load static %}
+{% load app_extras %}
+
+{% block title %}Lançamento de Notas{% endblock %}
+
+{% block teacher_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Lançamento de Notas</h1>
+    <p class="text-gray-500 mt-1">Gerencie as notas dos seus alunos</p>
+  </header>
+
+  {% if not turmas %}
+  <div class="bg-card text-card-foreground rounded-xl border p-8 text-center text-gray-500">
+    Você ainda não está vinculado a nenhuma turma. Peça ao administrador para cadastrar seus vínculos (turma + matéria).
+  </div>
+  {% else %}
+  <!-- Filtros: turma/matéria via GET, recarrega a página com os alunos certos -->
+  <section class="mb-6" aria-label="Filtros de busca">
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Filtros</h4>
+        <p class="text-muted-foreground mt-1">Selecione a turma e matéria</p>
+      </div>
+      <div class="px-6 pb-6">
+        <form method="get" class="flex gap-4 flex-wrap">
+          <div class="flex-1 min-w-[160px]">
+            <select name="turma" onchange="this.form.submit()"
+              class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none">
+              {% for turma in turmas %}
+              <option value="{{ turma }}" {% if turma == selected_class %}selected{% endif %}>{{ turma }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="flex-1 min-w-[160px]">
+            <select name="materia" onchange="this.form.submit()"
+              class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none">
+              {% for materia in materias %}
+              <option value="{{ materia }}" {% if materia == selected_subject %}selected{% endif %}>{{ materia }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <a href="{% url 'teacher_export_grades' %}?turma={{ selected_class }}&materia={{ selected_subject }}"
+            class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 border bg-background hover:bg-accent hover:text-accent-foreground">
+            {% include "icons/download.html" with cls="size-4 mr-2" %} Exportar
+          </a>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <article>
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="px-6 pt-6">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h4 class="leading-none">{{ selected_subject }} - {{ selected_class }}</h4>
+            <p class="text-muted-foreground mt-1">Insira as notas das avaliações</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 pb-6">
+        <!-- Notas: um form só, cada input tem name="grade__{student.id}__{assessment.id}" -->
+        <form method="post" action="{% url 'teacher_save_grades' %}">
+          {% csrf_token %}
+          <input type="hidden" name="turma" value="{{ selected_class }}">
+          <input type="hidden" name="materia" value="{{ selected_subject }}">
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[720px] caption-bottom text-sm">
+              <thead class="[&_tr]:border-b">
+                <tr class="border-b transition-colors">
+                  <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground w-48">Aluno</th>
+                  {% for assessment in assessments %}
+                  <th class="h-10 px-2 text-center align-middle font-medium text-muted-foreground">
+                    <div>{{ assessment.name }}</div>
+                    <div class="text-xs text-gray-500 font-normal">Peso {{ assessment.weight }}</div>
+                  </th>
+                  {% endfor %}
+                  <th class="h-10 px-2 text-center align-middle font-medium text-muted-foreground">Média</th>
+                  <th class="h-10 px-2 text-center align-middle font-medium text-muted-foreground">Status</th>
+                </tr>
+              </thead>
+              <tbody class="[&_tr:last-child]:border-0">
+                {% for student in students %}
+                <tr class="border-b transition-colors hover:bg-muted/50">
+                  <td class="p-2 align-middle font-medium">{{ student.name }}</td>
+                  {% for assessment in assessments %}
+                  <td class="p-2 align-middle text-center">
+                    <input type="number" min="0" max="10" step="0.1" placeholder="0.0"
+                      name="grade__{{ student.id }}__{{ assessment.id }}"
+                      value="{{ student.grades|get_item:assessment.id|default_if_none:'' }}"
+                      class="w-20 text-center mx-auto border-input h-9 rounded-md border px-2 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                  </td>
+                  {% endfor %}
+                  <td class="p-2 align-middle text-center">
+                    <span class="font-semibold text-lg">{{ student.average_display }}</span>
+                  </td>
+                  <td class="p-2 align-middle text-center">
+                    {% if student.status == "approved" %}
+                      <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700">Aprovado</span>
+                    {% elif student.status == "recovery" %}
+                      <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-yellow-100 text-yellow-700">Recuperação</span>
+                    {% elif student.status == "failed" %}
+                      <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700">Reprovado</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex justify-end mt-4">
+            <button type="submit"
+              class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+              {% include "icons/save.html" with cls="size-4 mr-2" %} Salvar Notas
+            </button>
+          </div>
+        </form>
+
+        <!-- Estatísticas: calculadas na view (class_stats), não no template -->
+        <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+          <h3 class="font-semibold mb-2">Estatísticas da Turma</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div>
+              <p class="text-gray-500">Total de Alunos</p>
+              <p class="text-xl font-bold">{{ class_stats.total }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500">Média da Turma</p>
+              <p class="text-xl font-bold text-blue-600">{{ class_stats.class_average }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500">Aprovados</p>
+              <p class="text-xl font-bold text-green-600">{{ class_stats.approved }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500">Em Recuperação</p>
+              <p class="text-xl font-bold text-yellow-600">{{ class_stats.recovery }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+  {% endif %}
+</main>
+{% endblock %}

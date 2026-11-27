@@ -1,0 +1,196 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block title %}Gerenciamento de Usuários{% endblock %}
+
+{% block admin_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Gerenciamento de Usuários</h1>
+        <p class="text-gray-500 mt-1">Administre todos os usuários do sistema</p>
+      </div>
+      <button type="button" data-dialog-trigger="new-user"
+        class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+        {% include "icons/plus.html" with cls="size-4 mr-2" %} Novo Usuário
+      </button>
+    </div>
+
+    <!-- Estatísticas -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6" aria-label="Estatísticas de usuários">
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold">{{ user_stats.total }}</div>
+        <p class="text-sm text-gray-500">Total</p>
+      </div>
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold text-blue-600">{{ user_stats.students }}</div>
+        <p class="text-sm text-gray-500">Alunos</p>
+      </div>
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold text-green-600">{{ user_stats.teachers }}</div>
+        <p class="text-sm text-gray-500">Professores</p>
+      </div>
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold text-purple-600">{{ user_stats.admins }}</div>
+        <p class="text-sm text-gray-500">Admins</p>
+      </div>
+      <div class="bg-card text-card-foreground rounded-xl border p-6">
+        <div class="text-2xl font-bold text-green-600">{{ user_stats.active }}</div>
+        <p class="text-sm text-gray-500">Ativos</p>
+      </div>
+    </section>
+
+    <p class="text-sm text-gray-500 mb-4">
+      Para cadastrar <strong>turmas, matérias, vínculos de professores e horários</strong>, use o
+      <a href="/admin/" class="text-purple-600 underline">cadastro de dados (/admin/)</a>.
+    </p>
+  </header>
+
+  <article>
+    <div class="bg-card text-card-foreground rounded-xl border">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Lista de Usuários</h4>
+        <p class="text-muted-foreground mt-1">Visualize e gerencie todos os usuários</p>
+
+        <form method="get" class="flex gap-4 mt-4 flex-wrap">
+          <div class="relative flex-1 min-w-[200px]">
+            {% include "icons/search.html" with cls="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" %}
+            <input type="text" name="q" value="{{ search_term }}" placeholder="Buscar usuário..."
+              class="pl-10 border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+          </div>
+          <select name="role" onchange="this.form.submit()"
+            class="w-40 border-input flex h-9 rounded-md border px-3 py-1 text-base bg-input-background outline-none">
+            <option value="all" {% if role_filter == "all" %}selected{% endif %}>Todos</option>
+            <option value="student" {% if role_filter == "student" %}selected{% endif %}>Alunos</option>
+            <option value="teacher" {% if role_filter == "teacher" %}selected{% endif %}>Professores</option>
+            <option value="admin" {% if role_filter == "admin" %}selected{% endif %}>Admins</option>
+          </select>
+          <button type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 border bg-background hover:bg-accent">Buscar</button>
+        </form>
+      </div>
+
+      <div class="px-6 pb-6 pt-4">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] caption-bottom text-sm">
+            <thead class="[&_tr]:border-b">
+              <tr class="border-b transition-colors">
+                <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Usuário</th>
+                <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Email</th>
+                <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Tipo</th>
+                <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Status</th>
+                <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Criado em</th>
+                <th class="h-10 px-2 text-right align-middle font-medium text-muted-foreground">Ações</th>
+              </tr>
+            </thead>
+            <tbody class="[&_tr:last-child]:border-0">
+              {% for u in users %}
+              <tr class="border-b transition-colors hover:bg-muted/50">
+                <td class="p-2 align-middle">
+                  <div class="flex items-center gap-3">
+                    <div class="size-9 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-medium shrink-0">
+                      {{ u.initials }}
+                    </div>
+                    <span class="font-medium">{{ u.name }}</span>
+                  </div>
+                </td>
+                <td class="p-2 align-middle">{{ u.email }}</td>
+                <td class="p-2 align-middle">
+                  <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium {{ u.role_color }}">{{ u.role_label }}</span>
+                </td>
+                <td class="p-2 align-middle">
+                  {% if u.status == "active" %}
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-primary text-primary-foreground">Ativo</span>
+                  {% else %}
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-secondary text-secondary-foreground">Inativo</span>
+                  {% endif %}
+                </td>
+                <td class="p-2 align-middle">{{ u.created_at }}</td>
+                <td class="p-2 align-middle text-right">
+                  <div class="flex gap-2 justify-end">
+                    <form method="post" action="{% url 'admin_toggle_user_status' u.id %}">
+                      {% csrf_token %}
+                      <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-8 px-3 border bg-background hover:bg-accent hover:text-accent-foreground">
+                        {% if u.status == "active" %}Desativar{% else %}Ativar{% endif %}
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'admin_delete_user' u.id %}" onsubmit="return confirm('Tem certeza que deseja remover este usuário? Esta ação não pode ser desfeita.');">
+                      {% csrf_token %}
+                      <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-8 px-3 hover:bg-red-50 text-red-600 hover:text-red-700">
+                        {% include "icons/trash_2.html" with cls="size-4" %}
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center py-8 text-gray-500">Nenhum usuário encontrado</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ Dialog: Novo Usuário ============ -->
+  <div data-dialog="new-user" style="display:none" class="fixed inset-0 z-50 bg-black/50 items-center justify-center p-4">
+    <div class="bg-card text-card-foreground w-full max-w-md rounded-xl border p-6">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h4 class="leading-none">Adicionar Novo Usuário</h4>
+          <p class="text-muted-foreground mt-1">Preencha os dados do novo usuário</p>
+        </div>
+        <button type="button" data-dialog-close class="text-muted-foreground hover:text-foreground">
+          {% include "icons/x_small.html" with cls="size-5" %}
+        </button>
+      </div>
+
+      <form method="post" action="{% url 'admin_create_user' %}" class="space-y-4">
+        {% csrf_token %}
+        <div class="space-y-2">
+          <label for="new-user-name" class="text-sm font-medium">Nome Completo</label>
+          <input id="new-user-name" name="name" placeholder="Ex: João Silva" required
+            class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+        </div>
+        <div class="space-y-2">
+          <label for="new-user-email" class="text-sm font-medium">Email</label>
+          <input id="new-user-email" name="email" type="email" placeholder="email@escola.com" required
+            class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+        </div>
+        <div class="space-y-2">
+          <label for="new-user-role" class="text-sm font-medium">Tipo de Usuário</label>
+          <select id="new-user-role" name="role"
+            class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none">
+            <option value="student">Aluno</option>
+            <option value="teacher">Professor</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <div class="space-y-2">
+          <label for="new-user-class" class="text-sm font-medium">Turma <span class="text-gray-400 font-normal">(somente alunos)</span></label>
+          <select id="new-user-class" name="school_class"
+            class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none">
+            <option value="">Sem turma</option>
+            {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" data-dialog-close
+            class="flex-1 inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 border bg-background hover:bg-accent hover:text-accent-foreground">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="flex-1 inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+            {% include "icons/user_plus.html" with cls="size-4 mr-2" %} Adicionar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

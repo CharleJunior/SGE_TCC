@@ -1,0 +1,162 @@
+{% extends "teacher/base_teacher.html" %}
+{% load static %}
+
+{% block title %}Painel do Professor{% endblock %}
+
+{% block teacher_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Painel do Professor</h1>
+    <p class="text-gray-500 mt-1">Bem-vindo! Aqui está um resumo das suas atividades</p>
+  </header>
+
+  <!-- Cards de resumo -->
+  <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" aria-label="Estatísticas do professor">
+    {% for stat in stats %}
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="flex flex-row items-center justify-between px-6 pt-6 pb-2">
+        <h4 class="text-sm font-medium text-gray-500">{{ stat.label }}</h4>
+        {% include "icons/"|add:stat.icon|add:".html" with cls="size-4 "|add:stat.color %}
+      </div>
+      <div class="px-6 pb-6">
+        <div class="text-2xl font-bold">{{ stat.value }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Gráfico média por turma -->
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border lg:col-span-2">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Média por Turma</h4>
+        <p class="text-muted-foreground mt-1">Comparativo de desempenho entre suas turmas</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="h-[300px] w-full mt-4">
+          <canvas id="classAverageChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Entregas recentes -->
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Entregas Recentes</h4>
+        <p class="text-muted-foreground mt-1">Atividades enviadas pelos alunos</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="space-y-4">
+          {% for s in recent_submissions %}
+          <div class="flex items-center gap-3">
+            <div class="size-10 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-medium shrink-0">
+              {{ s.initials }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-sm truncate">{{ s.student }}</p>
+              <p class="text-xs text-gray-500 truncate">{{ s.activity }} - {{ s.subject }}</p>
+            </div>
+            <span class="text-xs text-gray-400 whitespace-nowrap">{{ s.time }}</span>
+          </div>
+          {% empty %}
+          <p class="text-sm text-gray-500">Nenhuma entrega recebida ainda.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+
+    <!-- Próximas aulas -->
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Próximas Aulas</h4>
+        <p class="text-muted-foreground mt-1">Sua agenda para hoje</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="space-y-4">
+          {% for c in upcoming_classes %}
+          <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+            <div>
+              <p class="font-medium">{{ c.class_name }}</p>
+              <p class="text-sm text-gray-600">{{ c.subject }}</p>
+              <p class="text-xs text-gray-500 mt-1">{{ c.time }}</p>
+            </div>
+            <div class="text-right">
+              <div class="size-12 bg-green-100 rounded-full flex items-center justify-center">
+                <span class="font-bold text-green-700">{{ c.students }}</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">alunos</p>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-sm text-gray-500">Nenhuma aula agendada para hoje.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Avaliações pendentes -->
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border lg:col-span-2">
+      <div class="px-6 pt-6">
+        <div class="flex items-center gap-2">
+          {% include "icons/alert_circle.html" with cls="size-5 text-orange-500" %}
+          <h4 class="leading-none">Avaliações Pendentes</h4>
+        </div>
+        <p class="text-muted-foreground mt-1">Atividades aguardando correção</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="space-y-4">
+          {% for item in pending_grades %}
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-medium text-sm">{{ item.activity }}</p>
+                <p class="text-xs text-gray-500">{{ item.subject }}</p>
+              </div>
+              <span class="text-sm text-gray-600">{{ item.corrected }}/{{ item.total }} corrigidas</span>
+            </div>
+            <div class="bg-primary/20 relative h-2 w-full overflow-hidden rounded-full">
+              <div class="bg-primary h-full transition-all" style="width: {{ item.percent }}%"></div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-sm text-gray-500">Nenhuma correção pendente. 🎉</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  // Idealmente {{ class_average_json }} vem da view: json.dumps(...) no contexto.
+  var classAverageData = {{ class_average_json|safe }};
+  var COLORS = ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b"];
+
+  new Chart(document.getElementById('classAverageChart'), {
+    type: 'bar',
+    data: {
+      labels: classAverageData.map(function (d) { return d.name; }),
+      datasets: [{
+        data: classAverageData.map(function (d) { return d.average; }),
+        backgroundColor: classAverageData.map(function (_, i) { return COLORS[i % COLORS.length]; }),
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 10, grid: { color: '#f3f4f6' } },
+        x: { grid: { display: false } },
+      }
+    }
+  });
+</script>
+{% endblock %}

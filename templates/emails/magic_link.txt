@@ -1,0 +1,8 @@
+Olá, {{ name }}!
+
+Use o link abaixo para entrar no {{ school_name }}:
+
+{{ link }}
+
+Ele vale por {{ minutes }} minuto(s) e só pode ser usado uma vez.
+Se você não pediu esse acesso, ignore este e-mail.

@@ -1,0 +1,109 @@
+{% extends "student/base_student.html" %}
+{% load static %}
+
+{% block title %}Calendário · Área do Aluno{% endblock %}
+
+{% block student_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Calendário</h1>
+    <p class="text-gray-500 mt-1">Visualize suas provas e compromissos</p>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Calendário -->
+    <div class="bg-card text-card-foreground rounded-xl border lg:col-span-2">
+      <div class="px-6 pt-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="leading-none">{{ month_label }}</h4>
+            <p class="text-muted-foreground mt-1">Selecione uma data para ver os eventos</p>
+          </div>
+          <div class="flex gap-1">
+            <a href="?month={{ prev_month }}&day={{ selected_day }}"
+              class="inline-flex items-center justify-center size-8 rounded-md border hover:bg-accent">‹</a>
+            <a href="?month={{ next_month }}&day={{ selected_day }}"
+              class="inline-flex items-center justify-center size-8 rounded-md border hover:bg-accent">›</a>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <!--
+          Grade do mês: calendar_weeks vem da view como lista de semanas,
+          cada semana com 7 dias {day, iso, in_month, has_event, is_selected}.
+        -->
+        <table class="w-full rounded-md border text-center text-sm">
+          <thead>
+            <tr class="text-muted-foreground">
+              <th class="p-2 font-normal">Dom</th><th class="p-2 font-normal">Seg</th><th class="p-2 font-normal">Ter</th>
+              <th class="p-2 font-normal">Qua</th><th class="p-2 font-normal">Qui</th><th class="p-2 font-normal">Sex</th><th class="p-2 font-normal">Sáb</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for week in calendar_weeks %}
+            <tr>
+              {% for day in week %}
+              <td class="p-1">
+                {% if day.in_month %}
+                <a href="?month={{ month_value }}&day={{ day.iso }}"
+                  class="flex items-center justify-center size-9 mx-auto rounded-md
+                    {% if day.is_selected %}bg-primary text-primary-foreground{% elif day.has_event %}bg-blue-100 font-bold{% else %}hover:bg-accent{% endif %}">
+                  {{ day.day }}
+                </a>
+                {% else %}
+                <span class="flex items-center justify-center size-9 mx-auto text-muted-foreground/40">{{ day.day }}</span>
+                {% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if selected_date_events %}
+        <div class="mt-6 space-y-3">
+          <h3 class="font-semibold text-sm text-gray-700">Eventos em {{ selected_date_label }}</h3>
+          {% for event in selected_date_events %}
+          <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+            <div class="size-10 rounded-lg flex items-center justify-center {{ event.color }}">
+              {% include "icons/"|add:event.icon|add:".html" with cls="size-5" %}
+            </div>
+            <div class="flex-1">
+              <p class="font-medium">{{ event.title }}</p>
+              <p class="text-sm text-gray-600">{{ event.description }}</p>
+            </div>
+            <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium">{{ event.label }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Próximos eventos -->
+    <div class="bg-card text-card-foreground rounded-xl border">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Próximos Eventos</h4>
+        <p class="text-muted-foreground mt-1">Todos os compromissos agendados</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="space-y-3">
+          {% for event in upcoming_events %}
+          <div class="border-l-4 border-blue-500 pl-3 py-2">
+            <div class="flex items-start gap-2 mb-1">
+              {% include "icons/"|add:event.icon|add:".html" with cls="size-4 mt-0.5 text-gray-500" %}
+              <div class="flex-1">
+                <p class="font-medium text-sm">{{ event.title }}</p>
+                <p class="text-xs text-gray-600">{{ event.description }}</p>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 pl-6">{{ event.date_label }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login · Sistema de Gestão Escolar{% endblock %}
+
+{% block body %}
+<main class="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+  <article class="w-full max-w-md">
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+
+      <header class="text-center p-6">
+        <div class="flex justify-center mb-4">
+          <div class="size-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center">
+            <!-- GraduationCap -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-10 text-white">
+              <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
+              <path d="M22 10v6"/>
+              <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
+            </svg>
+          </div>
+        </div>
+        <h4 class="leading-none text-2xl">Sistema de Gestão Escolar</h4>
+        <p class="text-muted-foreground mt-2">Insira seu email para receber um link de acesso rápido</p>
+      </header>
+
+      <div class="px-6 pb-6">
+        <div data-tabs class="flex flex-col gap-2">
+
+          <nav aria-label="Seleção de perfil">
+            <div class="bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-xl p-[3px] flex grid w-full grid-cols-3">
+              <button type="button" data-tabs-trigger="student" data-state="active"
+                class="data-[state=active]:bg-card data-[state=active]:text-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2 py-1 text-sm font-medium">
+                <!-- UserCircle -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 mr-2">
+                  <circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/>
+                </svg>
+                Aluno
+              </button>
+              <button type="button" data-tabs-trigger="teacher" data-state="inactive"
+                class="data-[state=active]:bg-card data-[state=active]:text-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2 py-1 text-sm font-medium">
+                <!-- GraduationCap -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 mr-2">
+                  <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
+                  <path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
+                </svg>
+                Professor
+              </button>
+              <button type="button" data-tabs-trigger="admin" data-state="inactive"
+                class="data-[state=active]:bg-card data-[state=active]:text-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2 py-1 text-sm font-medium">
+                <!-- Shield -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 mr-2">
+                  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                </svg>
+                Admin
+              </button>
+            </div>
+          </nav>
+
+          <!-- Aba Aluno -->
+          <div data-tabs-content="student" class="space-y-4 pt-4">
+            <form method="post" action="{% url 'login' %}">
+              {% csrf_token %}
+              <input type="hidden" name="role" value="student">
+              <section class="space-y-4">
+                <div class="space-y-2">
+                  <label for="student-email" class="flex items-center gap-2 text-sm font-medium">Email institucional</label>
+                  <input id="student-email" name="email" type="email" placeholder="aluno@escola.com" required
+                    class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                </div>
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                  Enviar Link de Acesso
+                </button>
+              </section>
+            </form>
+          </div>
+
+          <!-- Aba Professor -->
+          <div data-tabs-content="teacher" class="space-y-4 pt-4 hidden">
+            <form method="post" action="{% url 'login' %}">
+              {% csrf_token %}
+              <input type="hidden" name="role" value="teacher">
+              <section class="space-y-4">
+                <div class="space-y-2">
+                  <label for="teacher-email" class="flex items-center gap-2 text-sm font-medium">Email institucional</label>
+                  <input id="teacher-email" name="email" type="email" placeholder="professor@escola.com" required
+                    class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                </div>
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                  Enviar Link de Acesso
+                </button>
+              </section>
+            </form>
+          </div>
+
+          <!-- Aba Admin -->
+          <div data-tabs-content="admin" class="space-y-4 pt-4 hidden">
+            <form method="post" action="{% url 'login' %}">
+              {% csrf_token %}
+              <input type="hidden" name="role" value="admin">
+              <section class="space-y-4">
+                <div class="space-y-2">
+                  <label for="admin-email" class="flex items-center gap-2 text-sm font-medium">Email administrativo</label>
+                  <input id="admin-email" name="email" type="email" placeholder="admin@escola.com" required
+                    class="border-input flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                </div>
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                  Enviar Link de Acesso
+                </button>
+              </section>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    {% if show_register %}
+    <p class="text-center text-sm text-gray-600 mt-4">
+      Primeiro acesso do sistema?
+      <a href="{% url 'register_school' %}" class="font-medium text-blue-600 hover:underline">Cadastrar minha escola</a>
+    </p>
+    {% endif %}
+  </article>
+</main>
+{% endblock %}

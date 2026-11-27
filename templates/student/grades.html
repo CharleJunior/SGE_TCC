@@ -1,0 +1,90 @@
+{% extends "student/base_student.html" %}
+{% load static %}
+
+{% block title %}Notas · Área do Aluno{% endblock %}
+
+{% block student_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Notas</h1>
+    <p class="text-gray-500 mt-1">Acompanhe seu desempenho acadêmico</p>
+  </header>
+
+  <!-- Média geral -->
+  <section class="mb-6" aria-label="Resumo de notas">
+    <div class="bg-card text-card-foreground rounded-xl border">
+      <div class="p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-500 mb-1">Média Geral</p>
+            <p class="text-4xl font-bold text-blue-600">{% if overall_average is not None %}{{ overall_average|floatformat:1 }}{% else %}-{% endif %}</p>
+          </div>
+          <div class="text-right">
+            <div class="bg-primary/20 relative h-2 w-32 overflow-hidden rounded-full mb-2">
+              <div class="bg-primary h-full transition-all" style="width: {{ overall_average_percent }}%"></div>
+            </div>
+            <p class="text-sm text-gray-500">de 10.0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notas por matéria -->
+  <div class="space-y-6">
+    {% for subject in subjects %}
+    <div class="bg-card text-card-foreground rounded-xl border">
+      <div class="px-6 pt-6 pb-2">
+        <div class="flex items-center justify-between">
+          <h4 class="leading-none">{{ subject.name }}</h4>
+          <div class="flex items-center gap-2">
+            {% if subject.average >= 7 %}
+              <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-primary text-primary-foreground">Média: {{ subject.average|floatformat:1 }}</span>
+            {% else %}
+              <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-destructive text-destructive-foreground">Média: {{ subject.average|floatformat:1 }}</span>
+            {% endif %}
+            {% if subject.trend == "up" %}
+              {% include "icons/trending_up.html" with cls="size-5 text-green-500" %}
+            {% else %}
+              {% include "icons/trending_down.html" with cls="size-5 text-red-500" %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] caption-bottom text-sm">
+            <thead class="[&_tr]:border-b">
+              <tr class="border-b transition-colors">
+                <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Avaliação</th>
+                <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Data</th>
+                <th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground">Peso</th>
+                <th class="h-10 px-2 text-right align-middle font-medium text-muted-foreground">Nota</th>
+              </tr>
+            </thead>
+            <tbody class="[&_tr:last-child]:border-0">
+              {% for grade in subject.grades %}
+              <tr class="border-b transition-colors hover:bg-muted/50">
+                <td class="p-2 align-middle font-medium">{{ grade.name }}</td>
+                <td class="p-2 align-middle">{{ grade.date }}</td>
+                <td class="p-2 align-middle">{{ grade.weight }}</td>
+                <td class="p-2 align-middle text-right">
+                  {% if grade.grade >= 7 %}
+                    <span class="text-green-600 font-semibold">{{ grade.grade|floatformat:1 }}</span>
+                  {% else %}
+                    <span class="text-red-600 font-semibold">{{ grade.grade|floatformat:1 }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="bg-card text-card-foreground rounded-xl border p-8 text-center text-gray-500">Nenhuma nota lançada ainda.</div>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

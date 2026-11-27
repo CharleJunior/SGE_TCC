@@ -1,0 +1,181 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block title %}Painel Administrativo{% endblock %}
+
+{% block admin_content %}
+<main class="p-4 sm:p-6 lg:p-8">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Painel Administrativo</h1>
+    <p class="text-gray-500 mt-1">Visão geral do sistema de gestão escolar</p>
+  </header>
+
+  <!-- Estatísticas gerais -->
+  <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" aria-label="Estatísticas gerais">
+    {% for stat in stats %}
+    <div class="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border">
+      <div class="flex flex-row items-center justify-between px-6 pt-6 pb-2">
+        <h4 class="text-sm font-medium text-gray-500">{{ stat.label }}</h4>
+        {% include "icons/"|add:stat.icon|add:".html" with cls="size-4 "|add:stat.color %}
+      </div>
+      <div class="px-6 pb-6">
+        <div class="text-2xl font-bold">{{ stat.value }}</div>
+        <p class="text-xs text-green-600 mt-1">{{ stat.change }} este mês</p>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- Alertas -->
+  {% if alerts %}
+  <div class="bg-card text-card-foreground rounded-xl border mb-6">
+    <div class="px-6 pt-6">
+      <div class="flex items-center gap-2">
+        {% include "icons/alert_circle.html" with cls="size-5 text-orange-500" %}
+        <h4 class="leading-none">Alertas do Sistema</h4>
+      </div>
+    </div>
+    <div class="px-6 pb-6 pt-4">
+      <div class="space-y-2">
+        {% for alert in alerts %}
+        <div class="flex items-center gap-3 p-3 rounded-lg {% if alert.severity == 'warning' %}bg-orange-50 border border-orange-200{% else %}bg-blue-50 border border-blue-200{% endif %}">
+          <div class="size-2 rounded-full {% if alert.severity == 'warning' %}bg-orange-500{% else %}bg-blue-500{% endif %}"></div>
+          <p class="text-sm">{{ alert.message }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Distribuição de usuários -->
+    <div class="bg-card text-card-foreground rounded-xl border">
+      <div class="px-6 pt-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="leading-none">Distribuição de Usuários</h4>
+            <p class="text-muted-foreground mt-1">Composição da base de usuários</p>
+          </div>
+          {% include "icons/pie_chart.html" with cls="size-5 text-purple-500" %}
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="h-[250px] w-full">
+          <canvas id="userDistributionChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saúde do sistema -->
+    <div class="bg-card text-card-foreground rounded-xl border lg:col-span-2">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Saúde do Sistema</h4>
+        <p class="text-muted-foreground mt-1">Monitoramento de recursos em tempo real</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+          {% for metric in system_health %}
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">{{ metric.name }}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold">{% if metric.is_count %}{{ metric.value }}{% else %}{{ metric.value }}%{% endif %}</span>
+                {% if not metric.is_count %}
+                  {% if metric.status == "warning" %}
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-orange-100 text-orange-700">Atenção</span>
+                  {% else %}
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700">Normal</span>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+            {% if not metric.is_count %}
+            <div class="bg-primary/20 relative h-2 w-full overflow-hidden rounded-full">
+              <div class="h-full transition-all {% if metric.status == 'warning' %}bg-orange-500{% else %}bg-primary{% endif %}" style="width: {{ metric.value }}%"></div>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+
+    <!-- Atividades recentes -->
+    <div class="bg-card text-card-foreground rounded-xl border">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Atividades Recentes</h4>
+        <p class="text-muted-foreground mt-1">Últimas ações no sistema</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="space-y-4">
+          {% for activity in recent_activities %}
+          <div class="flex items-start gap-3">
+            <div class="size-8 rounded-full flex items-center justify-center flex-shrink-0 {{ activity.bg_color }}">
+              {% include "icons/activity.html" with cls="size-4 "|add:activity.text_color %}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium">{{ activity.user }}</p>
+              <p class="text-sm text-gray-600">{{ activity.action }}</p>
+              <p class="text-xs text-gray-500 truncate">{{ activity.details }}</p>
+            </div>
+            <span class="text-xs text-gray-400 whitespace-nowrap">{{ activity.time }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Estatísticas gerais -->
+    <div class="bg-card text-card-foreground rounded-xl border lg:col-span-2">
+      <div class="px-6 pt-6">
+        <h4 class="leading-none">Estatísticas Gerais</h4>
+        <p class="text-muted-foreground mt-1">Resumo da utilização do sistema</p>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {% for qs in quick_stats %}
+          <div class="text-center">
+            <div class="size-16 {{ qs.bg_color }} rounded-full flex items-center justify-center mx-auto mb-2">
+              {% include "icons/"|add:qs.icon|add:".html" with cls="size-8 "|add:qs.text_color %}
+            </div>
+            <p class="text-2xl font-bold">{{ qs.value }}</p>
+            <p class="text-sm text-gray-500">{{ qs.label }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  // Idealmente {{ user_distribution_json }} vem da view: json.dumps(...) no contexto.
+  var userDistribution = {{ user_distribution_json|default:"[{'name':'Alunos','value':312,'color':'#8b5cf6'},{'name':'Professores','value':28,'color':'#10b981'},{'name':'Admins','value':2,'color':'#f59e0b'}]"|safe }};
+
+  new Chart(document.getElementById('userDistributionChart'), {
+    type: 'doughnut',
+    data: {
+      labels: userDistribution.map(function (d) { return d.name; }),
+      datasets: [{
+        data: userDistribution.map(function (d) { return d.value; }),
+        backgroundColor: userDistribution.map(function (d) { return d.color; }),
+        borderWidth: 2,
+        borderColor: '#fff',
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: { legend: { position: 'bottom' } },
+    }
+  });
+</script>
+{% endblock %}

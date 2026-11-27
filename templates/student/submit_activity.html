@@ -1,0 +1,64 @@
+{% extends "student/base_student.html" %}
+{% load static %}
+
+{% block title %}Enviar trabalho · Área do Aluno{% endblock %}
+
+{% block student_content %}
+<main class="p-4 sm:p-6 lg:p-8 max-w-3xl">
+  <a href="{% url 'student_activities' %}" class="text-sm text-gray-500 hover:text-gray-800">← Voltar para atividades</a>
+
+  <header class="mt-3 mb-6">
+    <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ activity.title }}</h1>
+    <p class="text-gray-500 mt-1">{{ activity.subject }} · Prazo: {{ activity.due_date_label }} · {{ activity.points }} pontos</p>
+  </header>
+
+  <div class="bg-card text-card-foreground rounded-xl border p-6 space-y-4 mb-6">
+    <div>
+      <h4 class="leading-none mb-2">Descrição</h4>
+      <p class="text-sm text-gray-700">{{ activity.description|linebreaksbr }}</p>
+    </div>
+    {% if activity.attachments %}
+    <div class="flex flex-wrap gap-2">
+      {% for att in activity.attachments %}
+      <a href="{{ att.url }}" class="inline-flex items-center gap-2 rounded-md text-sm font-medium h-8 px-3 border bg-background hover:bg-accent max-w-full">
+        {% include "icons/download.html" with cls="size-4 shrink-0" %} <span class="truncate">{{ att.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if submission %}
+  <div class="rounded-xl border border-green-200 bg-green-50 p-4 mb-6 text-sm">
+    <p class="font-medium text-green-800">Você já enviou este trabalho em {{ submission.when }}.</p>
+    <p class="mt-1"><a href="{{ submission.url }}" class="underline text-green-700">{{ submission.name }}</a></p>
+    {% if submission.comment %}<p class="mt-1 text-green-800">Seu comentário: {{ submission.comment }}</p>{% endif %}
+    {% if not blocked %}<p class="mt-2 text-green-700">Enviar de novo substitui o arquivo anterior.</p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if blocked %}
+  <div class="rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800">{{ blocked }}</div>
+  {% else %}
+  <form method="post" enctype="multipart/form-data" action="{% url 'student_submit_activity' activity.id %}"
+        class="bg-card text-card-foreground rounded-xl border p-6 space-y-4">
+    {% csrf_token %}
+    <div class="space-y-2">
+      <label for="id_file" class="text-sm font-medium">Arquivo do trabalho *</label>
+      <input id="id_file" name="file" type="file" required
+        accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.zip,.rar"
+        class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-accent">
+      <p class="text-xs text-gray-500">PDF, Word, Excel, PowerPoint, imagens ou ZIP — máximo de {{ max_upload_mb }} MB.</p>
+    </div>
+    <div class="space-y-2">
+      <label for="id_comment" class="text-sm font-medium">Comentário (opcional)</label>
+      <textarea id="id_comment" name="comment" rows="3" placeholder="Algum recado para o professor?"
+        class="border-input flex w-full rounded-md border px-3 py-2 text-base bg-input-background outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></textarea>
+    </div>
+    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium h-9 px-6 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+      {% include "icons/upload.html" with cls="size-4" %} Enviar trabalho
+    </button>
+  </form>
+  {% endif %}
+</main>
+{% endblock %}
